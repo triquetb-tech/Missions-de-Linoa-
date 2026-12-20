@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Les Missions de Linoa</title>
+  <meta name="theme-color" content="#7C3AED" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <style>
+    :root {
+      --bg: #fdf6ff;
+      --card: #ffffff;
+      --primary: #7c3aed;
+      --primary-light: #ede9fe;
+      --secondary: #ec4899;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 20px;
+      --shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #fdf2f8 0%, #ede9fe 50%, #ecfeff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sync-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .sync-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #f59e0b;
+      transition: background 0.3s;
+    }
+    .sync-dot.online { background: #10b981; }
+    .sync-dot.offline { background: #f59e0b; }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: white;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.25);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .avatar {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.22);
+      border: 3px solid rgba(255,255,255,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    .avatar:active { transform: scale(0.92); }
+
+    .hero-info h1 { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .xp-wrap {
+      background: rgba(0,0,0,0.22);
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .xp-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #fde047, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      width: 0%;
+    }
+    .xp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0.95;
+    }
+
+    .chest-banner {
+      margin-top: 12px;
+      background: rgba(255,255,255,0.2);
+      border: 1px dashed rgba(255,255,255,0.7);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 14px;
+      position: relative;
+    }
+    .tab-btn .ico { font-size: 1.3rem; }
+    .tab-btn.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+    .tab-badge {
+      position: absolute;
+      top: 2px; right: 8px;
+      background: var(--danger);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 800;
+      min-width: 17px; height: 17px;
+      border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Views & Cards */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 2px 10px;
+    }
+    .section-head h2 { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      border: 1px solid rgba(124, 58, 237, 0.06);
+    }
+
+    /* Mission Items */
+    .mission-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.2s, opacity 0.2s;
+    }
+    .mission-item.done {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      opacity: 0.78;
+    }
+    .mission-item.penalty {
+      background: #fff5f5;
+      border-color: #fecaca;
+    }
+    .mission-emoji {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: var(--primary-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .mission-item.penalty .mission-emoji { background: var(--danger-light); }
+    .mission-body { flex: 1; min-width: 0; }
+    .mission-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 3px; }
+    .mission-item.done .mission-title { text-decoration: line-through; color: var(--muted); }
+    .mission-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tag {
+      font-size: 0.7rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+      background: #f3f4f6; color: #374151;
+    }
+    .tag.xp-pos { background: #fef3c7; color: #92400e; }
+    .tag.xp-neg { background: #fee2e2; color: #991b1b; }
+    .tag.easy { background: #d1fae5; color: #065f46; }
+    .tag.med { background: #dbeafe; color: #1e40af; }
+    .tag.hard { background: #ede9fe; color: #5b21b6; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-ghost { background: #f3f4f6; color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 10px; }
+
+    /* Forms */
+    .form-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .field { flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+    /* Chest & Rewards */
+    .chest-box {
+      text-align: center;
+      padding: 24px 16px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .chest-icon { font-size: 4rem; margin-bottom: 8px; display: inline-block; }
+    .chest-icon.bounce { animation: bounce 1s infinite; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .list-row:last-child { border-bottom: none; }
+
+    .toast {
+      position: fixed;
+      top: 16px; left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #111827;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 200;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 150;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 24px;
+      padding: 22px;
+      max-width: 380px; width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      animation: fadeIn 0.2s ease;
+    }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .avatar-opt {
+      font-size: 2rem;
+      padding: 10px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #f9fafb;
+      cursor: pointer;
+    }
+    .avatar-opt.selected { border-color: var(--primary); background: var(--primary-light); }
+
+    #confetti-canvas {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 180;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">✨ Les Missions de Linoa</div>
+      <div class="topbar-actions">
+        <div id="sync-status" class="sync-badge" title="Appuie pour resynchroniser">
+          <span class="sync-dot offline" id="sync-dot"></span>
+          <span id="sync-text">Connexion…</span>
+        </div>
+        <button class="icon-btn" id="sound-btn" title="Son">🔊</button>
+      </div>
+    </div>
+
+    <!-- Hero Dashboard -->
+    <div class="hero">
+      <div class="hero-top">
+        <div class="avatar" id="avatar-btn" title="Changer d'avatar">🦄</div>
+        <div class="hero-info">
+          <h1>Bravo Linoa !</h1>
+          <div class="level-pill">⭐ Niveau <span id="level-val">1</span> &bull; <span id="total-xp-val">0</span> XP</div>
+        </div>
+      </div>
+      <div class="xp-wrap">
+        <div class="xp-bar" id="xp-bar"></div>
+      </div>
+      <div class="xp-meta">
+        <span>Progression</span>
+        <span id="xp-text">0 / 100 XP</span>
+      </div>
+      <div class="chest-banner" id="hero-chest-banner" style="display:none;">
+        <span>🎁 Tu as <span id="hero-chest-count">0</span> coffre(s) à ouvrir !</span>
+        <span>Ouvrir &rarr;</span>
+      </div>
+    </div>
+
+    <!-- VIEW: MISSIONS -->
+    <div id="view-missions" class="view active">
+      <div class="section-head">
+        <h2>🌟 Missions du jour</h2>
+        <button class="btn btn-ghost btn-sm" id="reset-day-btn">🔄 Nouvelle journée</button>
+      </div>
+      <div id="positive-list"></div>
+
+      <div class="section-head" style="margin-top:20px;">
+        <h2>⚠️ Petits rappels (-XP)</h2>
+      </div>
+      <div id="negative-list"></div>
+    </div>
+
+    <!-- VIEW: REWARDS -->
+    <div id="view-rewards" class="view">
+      <div class="chest-box">
+        <div class="chest-icon" id="chest-icon">🎁</div>
+        <h2 id="chest-title">Coffre à surprises</h2>
+        <p id="chest-sub" style="margin:6px 0 14px; font-size:0.9rem; color:#78350f;">Gagne des niveaux pour débloquer des récompenses !</p>
+        <button class="btn btn-primary" id="open-chest-btn" disabled>Ouvrir un coffre</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:8px; font-size:1rem;">🗺️ Parcours des niveaux</h3>
+        <div id="level-rewards-view"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:8px; font-size:1rem;">🏆 Mes cadeaux débloqués</h3>
+        <div id="unlocked-list"></div>
+      </div>
+    </div>
+
+    <!-- VIEW: PARENTS -->
+    <div id="view-parents" class="view">
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:1rem;">☁️ Synchronisation temps réel (ntfy.sh)</h3>
+        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;">
+          Les modifications se synchronisent automatiquement entre les deux téléphones via un canal privé sans compte. Une sauvegarde locale est aussi conservée en secours.
+        </p>
+        <div class="form-row">
+          <button class="btn btn-primary btn-sm" id="force-sync-btn">🔄 Forcer la synchro</button>
+          <button class="btn btn-ghost btn-sm" id="export-btn">📤 Exporter</button>
+          <button class="btn btn-ghost btn-sm" id="import-btn">📥 Importer</button>
+        </div>
+        <div id="import-area" style="display:none; margin-top:8px;">
+          <textarea id="import-text" rows="3" placeholder="Colle ici le code de sauvegarde..."></textarea>
+          <button class="btn btn-success btn-sm" id="confirm-import-btn" style="margin-top:6px;">Valider l'import</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:1rem;">⚙️ Réglages de niveau & XP manuel</h3>
+        <div class="form-row" style="align-items:flex-end;">
+          <div class="field">
+            <label>XP requis par niveau</label>
+            <input type="number" id="xp-per-level-input" min="20" step="10" />
+          </div>
+          <button class="btn btn-primary" id="save-xp-level-btn">Enregistrer</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-success btn-sm" id="add-10-btn">+10 XP</button>
+          <button class="btn btn-danger btn-sm" id="sub-10-btn">-10 XP</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:1rem;">➕ Ajouter une mission ou un rappel</h3>
+        <div class="form-row">
+          <div class="field" style="flex:2;">
+            <label>Nom de l'action</label>
+            <input type="text" id="m-title" placeholder="Ex : Ranger sa chambre" />
+          </div>
+          <div class="field" style="max-width:75px;">
+            <label>Émoji</label>
+            <input type="text" id="m-emoji" value="✨" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Type</label>
+            <select id="m-type">
+              <option value="positive">Mission (+XP)</option>
+              <option value="negative">Rappel (-XP)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Points XP</label>
+            <input type="number" id="m-xp" value="20" min="5" step="5" />
+          </div>
+          <div class="field">
+            <label>Difficulté</label>
+            <select id="m-diff">
+              <option value="easy">Facile</option>
+              <option value="med">Moyen</option>
+              <option value="hard">Défi</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="add-mission-btn" style="width:100%;">Ajouter</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:1rem;">📋 Gérer les missions existantes</h3>
+        <div id="manage-missions-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:1rem;">🎁 Ajouter une récompense</h3>
+        <div class="form-row">
+          <div class="field" style="flex:2;">
+            <label>Récompense</label>
+            <input type="text" id="r-title" placeholder="Ex : Soirée crêpes" />
+          </div>
+          <div class="field" style="max-width:95px;">
+            <label>Niveau (opt.)</label>
+            <input type="number" id="r-level" placeholder="Aléat." min="2" />
+          </div>
+        </div>
+        <button class="btn btn-primary" id="add-reward-btn" style="width:100%;">Ajouter la récompense</button>
+        <div id="manage-rewards-list" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <button class="btn btn-danger btn-sm" id="hard-reset-btn">🗑️ Réinitialiser toute l'application</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="missions">
+      <span class="ico">⭐</span>
+      <span>Missions</span>
+    </button>
+    <button class="tab-btn" data-tab="rewards">
+      <span class="ico">🎁</span>
+      <span>Cadeaux</span>
+      <span class="tab-badge" id="tab-chest-badge" style="display:none;">0</span>
+    </button>
+    <button class="tab-btn" data-tab="parents">
+      <span class="ico">🔒</span>
+      <span>Parents</span>
+    </button>
+  </nav>
+
+  <!-- Avatar Modal -->
+  <div class="modal-bg" id="avatar-modal">
+    <div class="modal">
+      <h3>Choisis ton avatar !</h3>
+      <div class="avatar-grid" id="avatar-grid"></div>
+      <button class="btn btn-ghost" id="close-avatar-btn">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Reward Popup Modal -->
+  <div class="modal-bg" id="reward-modal">
+    <div class="modal">
+      <div style="font-size:3.5rem; margin-bottom:8px;">🎉</div>
+      <h2 id="reward-modal-title">Bravo Linoa !</h2>
+      <p id="reward-modal-text" style="margin:12px 0; font-size:1.1rem; font-weight:700; color:var(--primary);"></p>
+      <button class="btn btn-primary" id="close-reward-btn">Super !</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'missions_linoa_v2';
+    const SYNC_TOPIC = 'linoa-missions-9f4k2x8b-famille';
+    const NTFY_URL = `https://ntfy.sh/${SYNC_TOPIC}`;
+    const DEVICE_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
+    const AVATARS = ['🦄', '🐱', '🦊', '🐼', '🦋', '🌟', '🧚', '🐰'];
+
+    const DEFAULT_STATE = {
+      xp: 0,
+      level: 1,
+      xpPerLevel: 100,
+      pendingChests: 0,
+      avatar: '🦄',
+      sound: true,
+      updatedAt: 0,
+      missions: [
+        { id: 'm1', title: 'Mettre la table', emoji: '🍽️', xp: 20, type: 'positive', diff: 'easy', done: false },
+        { id: 'm2', title: 'Débarrasser son assiette', emoji: '🥣', xp: 15, type: 'positive', diff: 'easy', done: false },
+        { id: 'm3', title: 'Aider à ranger le linge', emoji: '👕', xp: 25, type: 'positive', diff: 'med', done: false },
+        { id: 'm4', title: 'Aider à ranger la vaisselle', emoji: '🧼', xp: 25, type: 'positive', diff: 'med', done: false },
+        { id: 'm5', title: 'Ranger ses jouets / sa chambre', emoji: '🧸', xp: 35, type: 'positive', diff: 'hard', done: false },
+        { id: 'n1', title: 'Ne pas écouter après 2 rappels', emoji: '🙉', xp: 15, type: 'negative', diff: 'easy', done: false },
+        { id: 'n2', title: 'Laisser traîner ses affaires', emoji: '👟', xp: 10, type: 'negative', diff: 'easy', done: false }
+      ],
+      levelRewards: {
+        2: 'Choisir le dessert de ce soir 🍨',
+        3: '15 min d’histoire ou de jeu en plus 📖',
+        4: 'Soirée crêpes en famille 🥞'
+      },
+      rewardPool: [
+        'Choisir le film du week-end 🎬',
+        'Une session dessin avec papa/maman 🎨',
+        '15 min d’écran bonus 📱',
+        'Une petite surprise à la boulangerie 🥐'
+      ],
+      unlockedRewards: []
+    };
+
+    let state = loadState();
+    let eventSource = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function setSyncStatus(online, label) {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      if (online) {
+        dot.classList.remove('offline');
+        dot.classList.add('online');
+        text.textContent = label || 'Synchro';
+      } else {
+        dot.classList.remove('online');
+        dot.classList.add('offline');
+        text.textContent = label || 'Local';
+      }
+    }
+
+    function saveState(shouldBroadcast = true) {
+      if (shouldBroadcast) {
+        state.updatedAt = Date.now();
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (shouldBroadcast) {
+        pushStateToCloud();
+      }
+    }
+
+    async function pushStateToCloud() {
+      try {
+        const payload = JSON.stringify({
+          sender: DEVICE_ID,
+          state: state
+        });
+        const res = await fetch(NTFY_URL, {
+          method: 'POST',
+          body: payload,
+          headers: { 'Content-Type': 'text/plain' }
+        });
+        if (res.ok) {
+          setSyncStatus(true, 'Synchro');
+        } else {
+          setSyncStatus(false, 'Erreur');
+        }
+      } catch (e) {
+        setSyncStatus(false, 'Local');
+      }
+    }
+
+    function applyRemotePayload(rawMessage) {
+      try {
+        const parsed = JSON.parse(rawMessage);
+        if (!parsed || !parsed.state) return;
+        if (parsed.sender === DEVICE_ID) return;
+        const remote = parsed.state;
+        if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
+          state = { ...DEFAULT_STATE, ...remote };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          showToast('🔄 Synchronisé avec l’autre parent');
+        }
+      } catch (e) {}
+    }
+
+    async function pullLatestFromCloud(showMsg = false) {
+      try {
+        const res = await fetch(`${NTFY_URL}/json?poll=1&since=all`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const text = await res.text();
+        const lines = text.trim().split('\n').filter(Boolean);
+        let newest = null;
+        for (const line of lines) {
+          try {
+            const evt = JSON.parse(line);
+            if (evt.event === 'message' && evt.message) {
+              const p = JSON.parse(evt.message);
+              if (p && p.state && (!newest || (p.state.updatedAt || 0) > (newest.updatedAt || 0))) {
+                newest = p.state;
+              }
+            }
+          } catch (e) {}
+        }
+        if (newest && (newest.updatedAt || 0) > (state.updatedAt || 0)) {
+          state = { ...DEFAULT_STATE, ...newest };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          if (showMsg) showToast('✅ Données mises à jour !');
+        } else if (showMsg) {
+          await pushStateToCloud();
+          showToast('✅ Synchro envoyée !');
+        }
+      } catch (e) {
+        if (showMsg) showToast('Impossible de joindre le serveur');
+      }
+    }
+
+    function connectRealtime() {
+      if (eventSource) {
+        try { eventSource.close(); } catch (e) {}
+      }
+      try {
+        eventSource = new EventSource(`${NTFY_URL}/sse`);
+        eventSource.onopen = () => {
+          setSyncStatus(true, 'Synchro');
+        };
+        eventSource.onmessage = (e) => {
+          try {
+            const evt = JSON.parse(e.data);
+            if (evt.event === 'message' && evt.message) {
+              applyRemotePayload(evt.message);
+            }
+          } catch (err) {}
+        };
+        eventSource.onerror = () => {
+          setSyncStatus(false, 'Reconnexion…');
+        };
+      } catch (e) {
+        setSyncStatus(false, 'Local');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        pullLatestFromCloud(false);
+        connectRealtime();
+      }
+    });
+
+    // Audio synthesizer
+    let audioCtx = null;
+    function playTone(freq, duration = 0.15, type = 'sine', delay = 0) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function soundSuccess() {
+      playTone(523.25, 0.12, 'triangle', 0);
+      playTone(659.25, 0.12, 'triangle', 0.08);
+      playTone(783.99, 0.2, 'triangle', 0.16);
+    }
+    function soundLevelUp() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.22, 'triangle', i * 0.09));
+    }
+    function soundNegative() {
+      playTone(260, 0.18, 'sawtooth', 0);
+      playTone(200, 0.25, 'sawtooth', 0.12);
+    }
+
+    // Confetti
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 120,
+        w: 7 + Math.random() * 6,
+        h: 7 + Math.random() * 6,
+        color: ['#7c3aed', '#ec4899', '#f59e0b', '#10b981', '#3b82f6'][Math.floor(Math.random() * 5)],
+        vy: 3 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * 360
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy; p.x += p.vx; p.rot += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function addXP(amount) {
+      const oldLevel = state.level;
+      state.xp = Math.max(0, state.xp + amount);
+      const newLevel = Math.floor(state.xp / state.xpPerLevel) + 1;
+      if (newLevel > oldLevel) {
+        const gained = newLevel - oldLevel;
+        state.level = newLevel;
+        state.pendingChests += gained;
+        soundLevelUp();
+        fireConfetti();
+        showToast(`🎉 Niveau ${newLevel} atteint ! Coffre débloqué !`);
+      } else if (amount > 0) {
+        state.level = newLevel;
+        soundSuccess();
+        fireConfetti();
+        showToast(`+${amount} XP ! Bravo Linoa !`);
+      } else {
+        state.level = newLevel;
+        soundNegative();
+        showToast(`${amount} XP... Courage, tu vas te rattraper !`);
+      }
+      saveState(true);
+    }
+
+    function diffLabel(d) {
+      if (d === 'easy') return '<span class="tag easy">Facile</span>';
+      if (d === 'med') return '<span class="tag med">Moyen</span>';
+      return '<span class="tag hard">Défi</span>';
+    }
+
+    function renderAll() {
+      // Hero
+      document.getElementById('avatar-btn').textContent = state.avatar;
+      document.getElementById('sound-btn').textContent = state.sound ? '🔊' : '🔇';
+      document.getElementById('level-val').textContent = state.level;
+      document.getElementById('total-xp-val').textContent = state.xp;
+
+      const xpInLevel = state.xp % state.xpPerLevel;
+      const pct = Math.min(100, Math.round((xpInLevel / state.xpPerLevel) * 100));
+      document.getElementById('xp-bar').style.width = pct + '%';
+      document.getElementById('xp-text').textContent = `${xpInLevel} / ${state.xpPerLevel} XP`;
+
+      const chestBanner = document.getElementById('hero-chest-banner');
+      const tabBadge = document.getElementById('tab-chest-badge');
+      if (state.pendingChests > 0) {
+        chestBanner.style.display = 'flex';
+        document.getElementById('hero-chest-count').textContent = state.pendingChests;
+        tabBadge.style.display = 'flex';
+        tabBadge.textContent = state.pendingChests;
+      } else {
+        chestBanner.style.display = 'none';
+        tabBadge.style.display = 'none';
+      }
+
+      // Missions
+      const posList = document.getElementById('positive-list');
+      const negList = document.getElementById('negative-list');
+      posList.innerHTML = '';
+      negList.innerHTML = '';
+
+      state.missions.forEach(m => {
+        const el = document.createElement('div');
+        el.className = 'mission-item' + (m.done ? ' done' : '') + (m.type === 'negative' ? ' penalty' : '');
+        const xpTag = m.type === 'positive'
+          ? `<span class="tag xp-pos">+${m.xp} XP</span>`
+          : `<span class="tag xp-neg">-${m.xp} XP</span>`;
+        const btnHtml = m.type === 'positive'
+          ? (m.done
+              ? `<button class="btn btn-ghost btn-sm" data-undo="${m.id}">Annuler</button>`
+              : `<button class="btn btn-success btn-sm" data-do="${m.id}">Fait ✓</button>`)
+          : `<button class="btn btn-danger btn-sm" data-pen="${m.id}">-${m.xp} XP</button>`;
+
+        el.innerHTML = `
+          <div class="mission-emoji">${m.emoji}</div>
+          <div class="mission-body">
+            <div class="mission-title">${m.title}</div>
+            <div class="mission-tags">${xpTag} ${m.type === 'positive' ? diffLabel(m.diff) : '<span class="tag">Rappel</span>'}</div>
+          </div>
+          ${btnHtml}
+        `;
+        if (m.type === 'positive') posList.appendChild(el);
+        else negList.appendChild(el);
+      });
+
+      // Chest box
+      const openBtn = document.getElementById('open-chest-btn');
+      const chestIcon = document.getElementById('chest-icon');
+      const chestSub = document.getElementById('chest-sub');
+      if (state.pendingChests > 0) {
+        openBtn.disabled = false;
+        openBtn.textContent = `Ouvrir un coffre (${state.pendingChests})`;
+        chestIcon.classList.add('bounce');
+        chestSub.textContent = 'Tu as une surprise qui t’attend !';
+      } else {
+        openBtn.disabled = true;
+        openBtn.textContent = 'Aucun coffre disponible';
+        chestIcon.classList.remove('bounce');
+        chestSub.textContent = 'Gagne des XP pour atteindre le prochain niveau !';
+      }
+
+      // Level rewards view
+      const lrView = document.getElementById('level-rewards-view');
+      const lvls = Object.keys(state.levelRewards).sort((a, b) => a - b);
+      lrView.innerHTML = lvls.length ? lvls.map(lv => `
+        <div class="list-row">
+          <div><strong>Niveau ${lv}</strong> : ${state.levelRewards[lv]}</div>
+          <span>${state.level >= Number(lv) ? '✅' : '🔒'}</span>
+        </div>
+      `).join('') : '<p style="font-size:0.85rem;color:var(--muted);">Aucune récompense de niveau configurée.</p>';
+
+      // Unlocked rewards
+      const unl = document.getElementById('unlocked-list');
+      unl.innerHTML = state.unlockedRewards.length ? state.unlockedRewards.map((r, i) => `
+        <div class="list-row">
+          <div style="${r.used ? 'text-decoration:line-through;color:var(--muted);' : ''}">
+            <strong>${r.title}</strong><br/><span style="font-size:0.75rem;color:var(--muted);">${r.date}</span>
+          </div>
+          <button class="btn ${r.used ? 'btn-ghost' : 'btn-success'} btn-sm" data-toggle-reward="${i}">
+            ${r.used ? 'Donné ✓' : 'À donner'}
+          </button>
+        </div>
+      `).join('') : '<p style="font-size:0.85rem;color:var(--muted);">Aucun cadeau débloqué pour le moment.</p>';
+
+      // Parents: XP per level
+      document.getElementById('xp-per-level-input').value = state.xpPerLevel;
+
+      // Parents: Manage missions
+      document.getElementById('manage-missions-list').innerHTML = state.missions.map(m => `
+        <div class="list-row">
+          <div>${m.emoji} <strong>${m.title}</strong> (${m.type === 'positive' ? '+' : '-'}${m.xp} XP)</div>
+          <button class="btn btn-danger btn-sm" data-del-mission="${m.id}">Suppr.</button>
+        </div>
+      `).join('');
+
+      // Parents: Manage rewards
+      let mrHtml = '';
+      lvls.forEach(lv => {
+        mrHtml += `<div class="list-row"><div><strong>Niv. ${lv} :</strong> ${state.levelRewards[lv]}</div><button class="btn btn-danger btn-sm" data-del-lvl-r="${lv}">Suppr.</button></div>`;
+      });
+      state.rewardPool.forEach((p, idx) => {
+        mrHtml += `<div class="list-row"><div>🎲 ${p}</div><button class="btn btn-danger btn-sm" data-del-pool-r="${idx}">Suppr.</button></div>`;
+      });
+      document.getElementById('manage-rewards-list').innerHTML = mrHtml || '<p style="font-size:0.85rem;color:var(--muted);">Aucune récompense.</p>';
+    }
+
+    // Event delegation
+    document.addEventListener('click', e => {
+      const t = e.target.closest('button');
+      if (!t) return;
+
+      if (t.dataset.do) {
+        const m = state.missions.find(x => x.id === t.dataset.do);
+        if (m && !m.done) { m.done = true; addXP(m.xp); }
+      } else if (t.dataset.undo) {
+        const m = state.missions.find(x => x.id === t.dataset.undo);
+        if (m && m.done) { m.done = false; state.xp = Math.max(0, state.xp - m.xp); state.level = Math.floor(state.xp / state.xpPerLevel) + 1; saveState(true); }
+      } else if (t.dataset.pen) {
+        const m = state.missions.find(x => x.id === t.dataset.pen);
+        if (m && confirm(`Appliquer le rappel "${m.title}" (-${m.xp} XP) ?`)) addXP(-m.xp);
+      } else if (t.dataset.toggleReward !== undefined) {
+        const idx = Number(t.dataset.toggleReward);
+        state.unlockedRewards[idx].used = !state.unlockedRewards[idx].used;
+        saveState(true);
+      } else if (t.dataset.delMission) {
+        state.missions = state.missions.filter(x => x.id !== t.dataset.delMission);
+        saveState(true);
+      } else if (t.dataset.delLvlR) {
+        delete state.levelRewards[t.dataset.delLvlR];
+        saveState(true);
+      } else if (t.dataset.delPoolR !== undefined) {
+        state.rewardPool.splice(Number(t.dataset.delPoolR), 1);
+        saveState(true);
+      }
+    });
+
+    // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tabName).classList.add('active');
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('hero-chest-banner').addEventListener('click', () => switchTab('rewards'));
+
+    // Topbar buttons
+    document.getElementById('sync-status').addEventListener('click', () => {
+      pullLatestFromCloud(true);
+      connectRealtime();
+    });
+    document.getElementById('sound-btn').addEventListener('click', () => { state.sound = !state.sound; saveState(true); });
+    document.getElementById('reset-day-btn').addEventListener('click', () => {
+      state.missions.forEach(m => m.done = false);
+      saveState(true);
+      showToast('Nouvelle journée prête !');
+    });
+
+    // Open chest
+    document.getElementById('open-chest-btn').addEventListener('click', () => {
+      if (state.pendingChests <= 0) return;
+      state.pendingChests--;
+      const targetLvl = state.level - state.pendingChests;
+      let rewardTitle = state.levelRewards[targetLvl];
+      if (!rewardTitle) {
+        rewardTitle = state.rewardPool.length
+          ? state.rewardPool[Math.floor(Math.random() * state.rewardPool.length)]
+          : 'Un gros câlin et des félicitations !';
+      }
+      state.unlockedRewards.unshift({
+        title: rewardTitle,
+        date: new Date().toLocaleDateString('fr-FR'),
+        used: false
+      });
+      soundLevelUp();
+      fireConfetti();
+      document.getElementById('reward-modal-text').textContent = rewardTitle;
+      document.getElementById('reward-modal').classList.add('open');
+      saveState(true);
+    });
+    document.getElementById('close-reward-btn').addEventListener('click', () => {
+      document.getElementById('reward-modal').classList.remove('open');
+    });
+
+    // Avatar modal
+    document.getElementById('avatar-btn').addEventListener('click', () => {
+      const grid = document.getElementById('avatar-grid');
+      grid.innerHTML = AVATARS.map(a => `<button class="avatar-opt ${state.avatar === a ? 'selected' : ''}">${a}</button>`).join('');
+      grid.querySelectorAll('.avatar-opt').forEach(btn => {
+        btn.onclick = () => { state.avatar = btn.textContent; saveState(true); document.getElementById('avatar-modal').classList.remove('open'); };
+      });
+      document.getElementById('avatar-modal').classList.add('open');
+    });
+    document.getElementById('close-avatar-btn').addEventListener('click', () => {
+      document.getElementById('avatar-modal').classList.remove('open');
+    });
+
+    // Parents actions
+    document.getElementById('force-sync-btn').addEventListener('click', () => {
+      pullLatestFromCloud(true);
+      connectRealtime();
+    });
+    document.getElementById('save-xp-level-btn').addEventListener('click', () => {
+      const val = parseInt(document.getElementById('xp-per-level-input').value, 10);
+      if (val >= 20) { state.xpPerLevel = val; state.level = Math.floor(state.xp / val) + 1; saveState(true); showToast('XP par niveau mis à jour !'); }
+    });
+    document.getElementById('add-10-btn').addEventListener('click', () => addXP(10));
+    document.getElementById('sub-10-btn').addEventListener('click', () => addXP(-10));
+
+    document.getElementById('add-mission-btn').addEventListener('click', () => {
+      const title = document.getElementById('m-title').value.trim();
+      if (!title) return;
+      state.missions.push({
+        id: 'm_' + Date.now(),
+        title,
+        emoji: document.getElementById('m-emoji').value.trim() || '✨',
+        type: document.getElementById('m-type').value,
+        xp: Math.max(5, parseInt(document.getElementById('m-xp').value, 10) || 15),
+        diff: document.getElementById('m-diff').value,
+        done: false
+      });
+      document.getElementById('m-title').value = '';
+      saveState(true);
+      showToast('Action ajoutée !');
+    });
+
+    document.getElementById('add-reward-btn').addEventListener('click', () => {
+      const title = document.getElementById('r-title').value.trim();
+      const lvl = parseInt(document.getElementById('r-level').value, 10);
+      if (!title) return;
+      if (lvl >= 2) state.levelRewards[lvl] = title;
+      else state.rewardPool.push(title);
+      document.getElementById('r-title').value = '';
+      document.getElementById('r-level').value = '';
+      saveState(true);
+      showToast('Récompense ajoutée !');
+    });
+
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const code = JSON.stringify(state);
+      navigator.clipboard?.writeText(code).then(() => {
+        showToast('Code de sauvegarde copié !');
+      }).catch(() => {
+        document.getElementById('import-area').style.display = 'block';
+        document.getElementById('import-text').value = code;
+        showToast('Copie le texte affiché ci-dessous');
+      });
+    });
+    document.getElementById('import-btn').addEventListener('click', () => {
+      const area = document.getElementById('import-area');
+      area.style.display = area.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('confirm-import-btn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('import-text').value.trim());
+        state = { ...DEFAULT_STATE, ...parsed };
+        saveState(true);
+        document.getElementById('import-area').style.display = 'none';
+        showToast('Sauvegarde importée avec succès !');
+      } catch (e) {
+        showToast('Code de sauvegarde invalide');
+      }
+    });
+
+    document.getElementById('hard-reset-btn').addEventListener('click', () => {
+      if (confirm('Tout réinitialiser (missions, XP, récompenses) ?')) {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState(true);
+        showToast('Application réinitialisée');
+      }
+    });
+
+    // Init
+    renderAll();
+    pullLatestFromCloud(false);
+    connectRealtime();
+  </script>
+</body>
+</html>
